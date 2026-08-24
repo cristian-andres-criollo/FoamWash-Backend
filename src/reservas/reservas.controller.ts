@@ -3,14 +3,14 @@ import { Controller, Get, Post, Put, Patch, Delete, Param, Body, UseGuards, Pars
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
 import { ReservasService } from './reservas.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../common/guards/roles.guard';
+
 
 @Controller('reservas') // → /api/reservas
 @UseGuards(JwtAuthGuard)
 @ApiTags('Reservas')
 @ApiBearerAuth()
 export class ReservasController {
-  constructor(private reservasService: ReservasService) {}
+  constructor(private readonly reservasService: ReservasService) {}
 
   @Get()
   @ApiOperation({ summary: 'Obtener todas las reservas' })
@@ -23,6 +23,13 @@ export class ReservasController {
   @ApiOperation({ summary: 'Obtener reservas por estado' })
   async findByEstado(@Param('estado') estado: string) {
     const data = await this.reservasService.findByEstado(estado);
+    return { success: true, data };
+  }
+
+  @Get('cliente/:id')
+  @ApiOperation({ summary: 'Obtener reservas de un cliente' })
+  async findByCliente(@Param('id', ParseIntPipe) id: number) {
+    const data = await this.reservasService.findByCliente(id);
     return { success: true, data };
   }
 

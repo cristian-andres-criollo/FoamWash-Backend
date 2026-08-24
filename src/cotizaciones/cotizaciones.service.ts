@@ -4,7 +4,7 @@
 
   @Injectable()
   export class CotizacionesService {
-    constructor(private prisma: PrismaService) {}
+    constructor(private readonly prisma: PrismaService) {}
 
     async getServicios() {
       return this.prisma.servicio.findMany({
@@ -17,6 +17,16 @@
       return this.prisma.cotizacion.findMany({
         include: {
           cliente: { select: { Nombre: true, Correo: true, Telefono: true } },
+          servicios: true,
+        },
+        orderBy: { fecha_cotizacion: 'desc' },
+      });
+    }
+
+    async findByCliente(clienteId: number) {
+      return this.prisma.cotizacion.findMany({
+        where: { Id_usuario: clienteId },
+        include: {
           servicios: true,
         },
         orderBy: { fecha_cotizacion: 'desc' },
@@ -51,7 +61,7 @@
     }
 
     async sincronizar(items: any[], userId: number) {
-      const results = [];21
+      const results = [];
       for (const item of items) {
         const existing = await this.prisma.cotizacion.findFirst({
           where: { Id_usuario: userId, servicios: { some: { Id_Servicio: item.servicioId || item.id } } },
